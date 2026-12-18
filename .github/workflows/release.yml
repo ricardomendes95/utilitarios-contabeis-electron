@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+      - run: yarn install --ignore-scripts --network-timeout 600000
+      - run: yarn build
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
+      - run: yarn electron-builder build --win nsis --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - name: Versão
+        id: ver
+        shell: bash
+        run: echo "tag=v$(node -p "require('./src/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          files: |
+            release/*.exe
+            release/latest.yml
