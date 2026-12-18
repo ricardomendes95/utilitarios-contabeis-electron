@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 20
           cache: yarn
-      - run: yarn install --ignore-scripts --network-timeout 600000
+      - run: yarn install --ignore-scripts --ignore-engines --network-timeout 600000
       - run: yarn build
         env:
           NODE_OPTIONS: --openssl-legacy-provider
